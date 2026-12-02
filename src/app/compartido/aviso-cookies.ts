@@ -2,119 +2,186 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  computed,
   effect,
   inject,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { filter, map } from 'rxjs';
 
 import { ConsentimientoService } from './consentimiento.service';
 
-/** Aceptar y rechazar tienen el mismo aspecto y el mismo número de clics, como pide la AEPD. */
+/**
+ * Ventana centrada sobre el fondo oscurecido: no se puede pasar por alto, pero rechazar es
+ * igual de fácil que aceptar (mismo aspecto, mismo tamaño, un clic), como pide la AEPD.
+ * No es un muro de cookies: rechazando se ve la web entera igual.
+ * Solo se pinta en el navegador, así que no cambia el HTML prerenderizado que lee Google.
+ */
 @Component({
   selector: 'app-aviso-cookies',
   standalone: true,
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (consentimiento.avisoVisible()) {
-      <section #caja class="aviso" aria-label="Aviso de cookies" tabindex="-1">
-        <p>
-          <strong>¿Nos dejas medir las visitas?</strong>
-          Usamos cookies de Google Analytics para saber qué páginas interesan más. Solo se activan
-          si las aceptas.
-          <a routerLink="/politica-cookies">Política de cookies</a>
-        </p>
-        <div class="aviso-botones">
-          <button type="button" class="btn btn-ink btn-sm" (click)="consentimiento.rechazar()">
-            Rechazar
-          </button>
-          <button type="button" class="btn btn-ink btn-sm" (click)="consentimiento.aceptar()">
-            Aceptar
-          </button>
-        </div>
-      </section>
+    @if (visible()) {
+      <div class="fondo">
+        <section
+          #caja
+          class="aviso"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="aviso-cookies-titulo"
+          aria-describedby="aviso-cookies-texto"
+          tabindex="-1"
+        >
+          <span class="aviso-icono" aria-hidden="true">🍪</span>
+          <h2 id="aviso-cookies-titulo">¿Nos dejas medir las visitas?</h2>
+          <p id="aviso-cookies-texto">
+            Usamos cookies de Google Analytics para saber qué páginas interesan más y mejorar la
+            web. Solo se activan si las aceptas, y puedes cambiar de opinión cuando quieras desde
+            el pie de página.
+          </p>
+          <div class="aviso-botones">
+            <button type="button" (click)="consentimiento.rechazar()">Rechazar</button>
+            <button type="button" (click)="consentimiento.aceptar()">Aceptar</button>
+          </div>
+          <a routerLink="/politica-cookies">Leer la política de cookies</a>
+        </section>
+      </div>
     }
   `,
   styles: `
-    .aviso {
+    .fondo {
       position: fixed;
-      left: 20px;
-      bottom: calc(20px + env(safe-area-inset-bottom));
-      z-index: 85;
-      width: min(25rem, calc(100vw - 40px));
-      padding: 18px 20px;
-      border: 1px solid var(--line);
-      border-radius: var(--r-md);
-      background: var(--surface);
-      box-shadow: var(--sh);
+      inset: 0;
+      z-index: 200;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(7, 20, 38, 0.62);
+      overscroll-behavior: contain;
+      animation: aparecer 0.25s ease-out;
+    }
+    .aviso {
+      width: min(30rem, 100%);
+      max-height: calc(100dvh - 40px);
+      overflow-y: auto;
+      padding: 28px 26px 22px;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 30px 80px -20px rgba(7, 20, 38, 0.6);
       color: var(--ink-3);
-      font-size: 0.88rem;
-      line-height: 1.5;
+      font-size: 16px;
+      line-height: 1.55;
+      text-align: center;
+      animation: subir 0.3s ease-out;
     }
     .aviso:focus {
       outline: none;
     }
-    strong {
+    .aviso-icono {
       display: block;
-      margin-bottom: 4px;
-      color: var(--ink);
-      font-size: 0.96rem;
-      font-weight: 600;
+      font-size: 40px;
+      line-height: 1;
     }
-    a {
-      color: var(--green-d);
-      font-weight: 600;
+    h2 {
+      margin: 12px 0 8px;
+      color: var(--ink);
+      font-size: 22px;
+      line-height: 1.25;
+    }
+    p {
+      margin: 0;
     }
     .aviso-botones {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 14px;
+      gap: 10px;
+      margin-top: 22px;
     }
-    .aviso-botones .btn {
-      justify-content: center;
-      width: 100%;
+    button {
+      min-height: 54px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.2s;
     }
-    /* En ordenador, franja baja: no tapa el botón principal ni el flotante de la derecha. */
-    @media (min-width: 1081px) {
+    button:hover {
+      filter: brightness(1.15);
+    }
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--green-d);
+      outline-offset: 2px;
+    }
+    a {
+      display: inline-block;
+      margin-top: 16px;
+      color: var(--green-d);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    /* En el móvil sube desde abajo, a todo el ancho y con los botones al alcance del pulgar. */
+    @media (max-width: 600px) {
+      .fondo {
+        place-items: end stretch;
+        padding: 0;
+      }
       .aviso {
-        display: flex;
-        align-items: center;
-        gap: 24px;
-        width: min(60rem, calc(100vw - 280px));
-        padding: 12px 16px 12px 20px;
-      }
-      p {
-        flex: 1;
-      }
-      strong {
-        margin-bottom: 0;
-      }
-      .aviso-botones {
-        flex: none;
-        width: 15rem;
-        margin-top: 0;
+        width: 100%;
+        max-height: 90dvh;
+        padding: 26px 20px calc(20px + env(safe-area-inset-bottom));
+        border-radius: 20px 20px 0 0;
       }
     }
-    @media (max-width: 720px) {
+    @keyframes aparecer {
+      from {
+        opacity: 0;
+      }
+    }
+    @keyframes subir {
+      from {
+        transform: translateY(24px);
+        opacity: 0;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fondo,
       .aviso {
-        left: 10px;
-        /* Queda justo encima de la barra de acción móvil. */
-        bottom: calc(82px + env(safe-area-inset-bottom));
-        width: calc(100vw - 20px);
-        padding: 16px;
+        animation: none;
       }
     }
   `,
 })
 export class AvisoCookies {
   readonly consentimiento = inject(ConsentimientoService);
+  private readonly router = inject(Router);
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map((e) => e.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+  /** En la política de cookies se aparta para que se pueda leer; vuelve al salir de ella. */
+  readonly visible = computed(
+    () => this.consentimiento.avisoVisible() && !this.url().startsWith('/politica-cookies'),
+  );
   private readonly caja = viewChild<ElementRef<HTMLElement>>('caja');
 
   constructor() {
+    // Al abrirse, el foco entra en la ventana para que el teclado y los lectores de pantalla la encuentren.
     effect(() => {
-      if (this.consentimiento.reabierto()) {
+      if (this.visible()) {
         this.caja()?.nativeElement.focus({ preventScroll: true });
       }
     });

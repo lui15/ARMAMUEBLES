@@ -65,7 +65,7 @@ export const TIENDAS_TEXTO =
   'Montamos muebles de IKEA, Leroy Merlin, Obramat, Conforama, Bricomart y Brico Depot. Si has comprado en otra tienda, cuéntanoslo en la solicitud y lo revisamos.';
 
 export const COMO_PEDIR_TEXTO =
-  'Con el formulario de cuatro pasos: eliges el mueble, indicas la cantidad y la zona, y dejas tus datos. Revisamos los detalles y te damos una propuesta personalizada por teléfono o WhatsApp.';
+  'Con el formulario de tres pasos: eliges el mueble y la cantidad, indicas la zona y la fecha, y nos dices cómo prefieres que te contactemos. Te damos una propuesta personalizada por WhatsApp, llamada o correo.';
 
 /** Ventajas que se pueden afirmar en las meta descriptions. */
 export type VentajaMeta =

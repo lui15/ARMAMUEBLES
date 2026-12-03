@@ -16,7 +16,6 @@ import {
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { AnaliticaService } from '../compartido/analitica.service';
-import { WhatsappLink } from '../compartido/enlaces-contacto';
 import { IconoMueble } from '../compartido/icono-mueble';
 import { ASI_TRABAJAMOS_CORTO } from '../datos/asi-trabajamos';
 import { ZONAS, formatearPrecio } from '../datos/catalogo';
@@ -108,13 +107,28 @@ const EMAIL_CONFIGURADO = !Object.values(EMAILJS).some((valor) => valor.startsWi
 /** Progreso guardado en la pestaña: si se recarga la página, el formulario sigue donde estaba. */
 const CLAVE_PROGRESO = 'armamuebles-presupuesto';
 
-type Campo = 'zona' | 'fecha' | 'nombre' | 'telefono' | 'email' | 'privacidad';
+type Campo = 'zona' | 'fecha' | 'nombre' | 'contacto' | 'telefono' | 'email';
+
+/** Cómo quiere que le contactemos: puede marcar una, varias o todas. */
+export type Contacto = 'whatsapp' | 'llamada' | 'correo';
+const CONTACTOS: readonly { id: Contacto; nombre: string }[] = [
+  { id: 'whatsapp', nombre: 'WhatsApp' },
+  { id: 'llamada', nombre: 'Llamada' },
+  { id: 'correo', nombre: 'Correo' },
+];
+
+/** «WhatsApp, llamada y correo» · «llamada». */
+export function textoContacto(c: readonly Contacto[]): string {
+  const n = CONTACTOS.filter((x) => c.includes(x.id)).map((x) =>
+    x.id === 'whatsapp' ? x.nombre : x.nombre.toLowerCase(),
+  );
+  return n.length > 1 ? `${n.slice(0, -1).join(', ')} y ${n[n.length - 1]}` : (n[0] ?? '');
+}
 
 const CAMPOS_PASO: Record<number, Campo[]> = {
   1: [],
-  2: [],
-  3: ['zona', 'fecha'],
-  4: ['nombre', 'telefono', 'email', 'privacidad'],
+  2: ['zona', 'fecha'],
+  3: ['nombre', 'contacto', 'telefono', 'email'],
 };
 
 const TIENDAS = ['IKEA', 'Leroy Merlin', 'Conforama', 'Otra'];
@@ -138,11 +152,15 @@ export function normalizarTelefono(texto: string): string | null {
   return `+34 ${cifras.slice(0, 3)} ${cifras.slice(3, 5)} ${cifras.slice(5, 7)} ${cifras.slice(7)}`;
 }
 
-/** Formulario de presupuesto en cuatro pasos. Usa IconoMueble y WhatsappLink en su plantilla. */
+/**
+ * Formulario de presupuesto en tres pasos: qué hay que montar, dónde y cuándo (los detalles del
+ * montaje van plegados y son opcionales) y cómo quiere que le contactemos. WhatsApp no forma parte
+ * del envío: la solicitud va siempre a la Central.
+ */
 @Component({
   selector: 'app-presupuesto-wizard',
   standalone: true,
-  imports: [IconoMueble, WhatsappLink],
+  imports: [IconoMueble],
   templateUrl: './presupuesto-wizard.html',
   styleUrl: './presupuesto-wizard.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -167,13 +185,9 @@ export class PresupuestoWizard {
     'San Blas-Canillejas',
   ];
   readonly asiTrabajamosCorto = ASI_TRABAJAMOS_CORTO;
-  readonly pasos = [
-    '¿Qué hay que montar?',
-    'Detalles rápidos',
-    '¿Dónde y cuándo?',
-    '¿A quién enviamos el precio?',
-  ];
-  private readonly nombresEvento = ['muebles', 'detalles', 'donde_cuando', 'contacto'];
+  readonly contactos = CONTACTOS;
+  readonly pasos = ['¿Qué hay que montar?', '¿Dónde y cuándo?', '¿Cómo te contactamos?'];
+  private readonly nombresEvento = ['muebles', 'donde_cuando', 'contacto'];
   readonly hoy = new Date().toISOString().slice(0, 10);
 
   /* ---------- Estado ---------- */
@@ -199,7 +213,9 @@ export class PresupuestoWizard {
   readonly telefono = signal('');
   readonly email = signal('');
   readonly notas = signal('');
-  readonly privacidad = signal(false);
+  readonly contacto = signal<Contacto[]>([]);
+  /** Paso 2: «Detalles del montaje» (tipo de armario, tienda…) desplegado. */
+  readonly detallesAbiertos = signal(false);
   readonly honeypot = signal('');
 
   /** Campos que el visitante ya ha dejado: sus errores se muestran. */
@@ -220,6 +236,11 @@ export class PresupuestoWizard {
     this.seleccion().some((e) => e.tipo === 'cocina' || e.tipo === 'electro'),
   );
   readonly telefonoFinal = computed(() => normalizarTelefono(this.telefono()));
+  readonly pideTelefono = computed(
+    () => this.contacto().includes('whatsapp') || this.contacto().includes('llamada'),
+  );
+  readonly pideCorreo = computed(() => this.contacto().includes('correo'));
+  readonly textoContacto = computed(() => textoContacto(this.contacto()));
   readonly totalPiezas = computed(() => this.seleccion().reduce((t, e) => t + e.cantidad, 0));
 
   readonly errores = computed<Partial<Record<Campo, string>>>(() => {
@@ -230,12 +251,16 @@ export class PresupuestoWizard {
       else if (this.fecha() < this.hoy) e.fecha = 'Esa fecha ya ha pasado.';
     }
     if (this.nombre().trim().length < 2) e.nombre = 'Escribe tu nombre.';
-    if (!this.telefonoFinal()) e.telefono = 'Revisa el teléfono: 9 cifras, por ejemplo 612 345 678.';
+    if (!this.contacto().length) e.contacto = 'Elige al menos una forma de contactarte.';
+    // El teléfono solo se pide para WhatsApp o llamada; el correo, solo si marca «Correo».
+    if (this.pideTelefono() && !this.telefonoFinal()) {
+      e.telefono = 'Revisa el teléfono: 9 cifras, por ejemplo 612 345 678.';
+    }
     const correo = this.email().trim();
-    if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) {
+    if (this.pideCorreo() && !correo) e.email = 'Escribe tu correo.';
+    else if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) {
       e.email = 'Revisa el correo: parece que falta algo.';
     }
-    if (!this.privacidad()) e.privacidad = 'Marca la casilla para que podamos enviarte el precio.';
     return e;
   });
 
@@ -243,13 +268,6 @@ export class PresupuestoWizard {
 
   readonly puedeSeguir = computed(() => this.paso() !== 1 || this.seleccion().length > 0);
 
-  readonly mensajeWhatsapp = computed(() => this.resumen('whatsapp'));
-
-  readonly mensajeFoto = computed(
-    () =>
-      `Hola, soy ${this.nombre().trim()}. Acabo de pedir presupuesto (${this.listaMuebles()}). ` +
-      'Os envío una foto del mueble o del albarán.',
-  );
 
   error(campo: Campo): string | null {
     const mensaje = this.errores()[campo];
@@ -299,6 +317,12 @@ export class PresupuestoWizard {
   /** Botón de opción que se puede desmarcar pulsando otra vez. */
   alternar(senal: { (): string | null; set(v: string | null): void }, valor: string): void {
     senal.set(senal() === valor ? null : valor);
+  }
+
+  /** Checks de contacto: uno, varios o todos. */
+  alternarContacto(id: Contacto): void {
+    this.contacto.update((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
+    this.alSalirDe('contacto');
   }
 
   /* ---------- Navegación ---------- */
@@ -374,7 +398,8 @@ export class PresupuestoWizard {
     this.telefono.set('');
     this.email.set('');
     this.notas.set('');
-    this.privacidad.set(false);
+    this.contacto.set([]);
+    this.detallesAbiertos.set(false);
     this.honeypot.set('');
     this.tocados.set([]);
     this.intentado.set([]);
@@ -444,20 +469,14 @@ export class PresupuestoWizard {
   }
 
   /**
-   * Resumen para la columna description, el correo y WhatsApp. Solo con lo que se ha rellenado.
-   * El precio estimado va al panel y al correo (los ve el negocio), nunca al mensaje de WhatsApp,
-   * que escribe el propio cliente: al cliente no se le muestra ningún precio en el formulario.
+   * Resumen para la columna description y el correo del negocio. Solo con lo que se ha rellenado.
+   * El precio estimado es interno: al cliente no se le muestra ningún precio en el formulario.
    */
-  private resumen(destino: 'central' | 'whatsapp'): string {
+  private resumen(): string {
     const lineas: string[] = [];
     const add = (etiqueta: string, valor: string | null | undefined) => {
       if (valor && valor.trim()) lineas.push(`${etiqueta}: ${valor.trim()}`);
     };
-    if (destino === 'whatsapp') {
-      lineas.push('¡Hola! Quiero presupuesto para un montaje.', '');
-      add('Nombre', this.nombre());
-      add('Teléfono', this.telefonoFinal() ?? this.telefono());
-    }
     add('Muebles', this.listaMuebles());
     add('Tienda', this.tienda());
     add('Desmontar algo antes', this.desmontar());
@@ -466,10 +485,11 @@ export class PresupuestoWizard {
     add('Acceso', this.acceso());
     add('Cuándo', this.cuandoTexto());
     add('Muebles en casa', this.mueblesEnCasa());
-    if (destino === 'central' && this.seleccion().length) {
+    if (this.seleccion().length) {
       add('Precio estimado', `desde ${formatearPrecio(this.estimacion().total)}`);
     }
-    add('Algo más', this.notas());
+    add('Descripción', this.notas());
+    add('Contactar por', this.textoContacto());
     return lineas.join('\n');
   }
 
@@ -495,18 +515,19 @@ export class PresupuestoWizard {
       utm_source: utm['utm_source'] ?? null,
       utm_medium: utm['utm_medium'] ?? null,
       utm_campaign: utm['utm_campaign'] ?? null,
-      privacidadAceptada: this.privacidad(),
+      contacto: this.textoContacto(),
+      contactoPor: this.contacto(),
     };
 
     return {
       source: FUENTE_CENTRAL,
       name: this.nombre().trim(),
-      phone: this.telefonoFinal() ?? this.telefono().trim(),
+      phone: this.pideTelefono() ? (this.telefonoFinal() ?? this.telefono().trim()) : '',
       email: this.email().trim() || null,
       service: this.seleccion()
         .map((e) => tipoPorId(e.tipo).nombre)
         .join(', '),
-      description: this.resumen('central'),
+      description: this.resumen(),
       details,
     };
   }
@@ -544,7 +565,7 @@ export class PresupuestoWizard {
   private datosEmail(): Record<string, string> {
     return {
       nombre: this.nombre().trim(),
-      telefono: this.telefonoFinal() ?? this.telefono().trim(),
+      telefono: this.pideTelefono() ? (this.telefonoFinal() ?? this.telefono().trim()) : 'No indicado',
       correo: this.email().trim() || 'No indicado',
       mueble: this.listaMuebles(),
       categoria: this.seleccion()
@@ -554,7 +575,7 @@ export class PresupuestoWizard {
       zonas: this.zona().trim(),
       precio: formatearPrecio(this.estimacion().total),
       electro: this.incluyeElectro() ? 'Sí, incluye colocación de electrodomésticos' : 'No aplica',
-      detalles: this.resumen('central'),
+      detalles: this.resumen(),
       fecha: new Date().toLocaleString('es-ES'),
     };
   }
@@ -640,6 +661,7 @@ export class PresupuestoWizard {
           telefono: this.telefono(),
           email: this.email(),
           notas: this.notas(),
+          contacto: this.contacto(),
           origen: this.origen,
         }),
       );
@@ -683,9 +705,14 @@ export class PresupuestoWizard {
       this.telefono.set(texto(d.telefono));
       this.email.set(texto(d.email));
       this.notas.set(texto(d.notas));
+      this.contacto.set(
+        Array.isArray(d.contacto)
+          ? CONTACTOS.map((c) => c.id).filter((id) => d.contacto.includes(id))
+          : [],
+      );
       this.origen = texto(d.origen);
       const paso = Number(d.paso);
-      this.paso.set(validos.length && paso >= 1 && paso <= 4 ? paso : 1);
+      this.paso.set(validos.length && paso >= 1 && paso <= 3 ? paso : 1);
     } catch {
       // Dato dañado o sin almacenamiento: se empieza de cero.
     }
@@ -725,6 +752,7 @@ export class PresupuestoWizard {
       this.telefono();
       this.email();
       this.notas();
+      this.contacto();
       untracked(() => this.guardarProgreso());
     });
 
@@ -759,8 +787,11 @@ export class PresupuestoWizard {
         }
         return nueva;
       });
-      // Con el mueble ya elegido, se empieza por los detalles.
-      if (this.paso() === 1) this.paso.set(2);
+      // Con el mueble ya elegido, se empieza por «¿Dónde y cuándo?», con los detalles a mano.
+      if (this.paso() === 1) {
+        this.paso.set(2);
+        this.detallesAbiertos.set(true);
+      }
     }
 
     setTimeout(() => this.titulo()?.nativeElement.focus({ preventScroll: true }), 60);

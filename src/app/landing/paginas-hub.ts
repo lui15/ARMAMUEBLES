@@ -460,7 +460,7 @@ export const PAGINAS_HUB: PaginaSeo[] = [
       {
         titulo: 'Sobre el presupuesto',
         texto:
-          'Es sin compromiso y se pide en un formulario de cuatro pasos. Te contestamos por teléfono o WhatsApp.',
+          'Es sin compromiso y se pide en un formulario de tres pasos. Te contestamos por WhatsApp, llamada o correo, como prefieras.',
       },
     ],
     faqs: [
@@ -496,7 +496,7 @@ export const PAGINAS_HUB: PaginaSeo[] = [
       {
         pregunta: '¿Puedo contactar por WhatsApp?',
         respuesta:
-          'Sí. Puedes escribirnos directamente por WhatsApp y, si falla el envío del formulario, enviar la misma solicitud por ese canal.',
+          'Sí. Puedes escribirnos directamente por WhatsApp. Y en el formulario eliges si quieres que te contactemos por WhatsApp, llamada o correo.',
       },
     ],
     servicio: {

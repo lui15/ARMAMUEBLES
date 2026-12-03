@@ -516,3 +516,110 @@
     transition: none;
   }
 }
+
+/* Detalles del montaje, plegados en el paso 2 */
+.wiz-mas {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 18px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--green-d);
+  font-size: 1rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.wiz-mas small,
+.wiz-campo label small {
+  color: var(--muted);
+  font-weight: 500;
+}
+.wiz-detalles {
+  margin-top: 4px;
+  padding: 2px 14px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+}
+
+/* Checks de contacto (uno, varios o todos) */
+.wiz-ayuda-corta {
+  margin: -4px 0 10px;
+  font-size: 0.88rem;
+}
+.wiz-contacto {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.wiz-contacto-op {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 64px;
+  padding: 8px 4px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 0.94rem;
+  font-weight: 650;
+  cursor: pointer;
+  user-select: none;
+}
+.wiz-contacto-op input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.wiz-contacto-op i {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+.wiz-contacto-op.on {
+  border-color: var(--green);
+  background: var(--lime);
+  color: var(--green-d);
+}
+.wiz-contacto-op.on i {
+  border-color: var(--green-d);
+  background: var(--green-d);
+}
+.wiz-contacto-op.on i::after {
+  content: '';
+  width: 6px;
+  height: 11px;
+  margin-top: -2px;
+  border: solid #fff;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+.wiz-contacto-op:has(input:focus-visible) {
+  outline: 3px solid var(--green-d);
+  outline-offset: 2px;
+}
+.wiz-grupo-error .wiz-contacto-op {
+  border-color: #e3a29d;
+}
+
+.wiz-legal {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+.wiz-legal a {
+  color: var(--green-d);
+  font-weight: 650;
+  text-decoration: underline;
+}

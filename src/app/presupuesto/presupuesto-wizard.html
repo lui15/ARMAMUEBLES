@@ -37,18 +37,9 @@
             </span>
             <h2 id="wiz-titulo" #titulo tabindex="-1">¡Gracias, {{ nombre().trim() }}!</h2>
             <p class="wiz-lead">
-              Te escribimos por WhatsApp al
-              <strong>{{ telefonoFinal() ?? telefono() }}</strong>.
+              Hemos recibido tu solicitud. Te contactaremos por
+              <strong>{{ textoContacto() }}</strong> con tu precio cerrado.
             </p>
-
-            <a class="btn btn-primary wiz-foto" appWhatsapp="formulario-foto" [mensaje]="mensajeFoto()">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
-                <circle cx="12" cy="13" r="3.5" />
-              </svg>
-              Envíanos una foto del mueble o del albarán
-            </a>
-            <p class="wiz-nota">Con la foto te damos el precio exacto más rápido.</p>
 
             <aside class="wiz-cruzada" aria-label="Otros servicios de confianza">
               <p>
@@ -111,112 +102,8 @@
               </ul>
             }
 
-            <!-- ===== Paso 2: detalles ===== -->
+            <!-- ===== Paso 2: dónde y cuándo (detalles del montaje plegados) ===== -->
             @case (2) {
-              <p class="wiz-ayuda">Todo es opcional, pero nos ayuda a afinar el precio.</p>
-
-              @if (hayArmario()) {
-                <fieldset class="wiz-grupo">
-                  <legend>Armario: ¿de qué tipo?</legend>
-                  <div class="wiz-opciones">
-                    @for (s of tipos[0].subtipos; track s.id) {
-                      <button
-                        type="button"
-                        class="wiz-opcion"
-                        [attr.aria-pressed]="subtipoDe('armario') === s.id"
-                        (click)="elegirSubtipo('armario', s.id)"
-                      >
-                        {{ s.nombre }}
-                      </button>
-                    }
-                  </div>
-                </fieldset>
-                <fieldset class="wiz-grupo">
-                  <legend>Armario: ¿qué altura?</legend>
-                  <div class="wiz-opciones">
-                    @for (a of ['Normal', 'Hasta el techo']; track a) {
-                      <button
-                        type="button"
-                        class="wiz-opcion"
-                        [attr.aria-pressed]="alturaArmario() === a"
-                        (click)="alternar(alturaArmario, a)"
-                      >
-                        {{ a }}
-                      </button>
-                    }
-                  </div>
-                </fieldset>
-              }
-
-              @if (hayCocina()) {
-                <fieldset class="wiz-grupo">
-                  <legend>Cocina: ¿de qué tamaño?</legend>
-                  <div class="wiz-opciones">
-                    @for (s of tipos[1].subtipos; track s.id) {
-                      <button
-                        type="button"
-                        class="wiz-opcion"
-                        [attr.aria-pressed]="subtipoDe('cocina') === s.id"
-                        (click)="elegirSubtipo('cocina', s.id)"
-                      >
-                        {{ s.nombre }}
-                      </button>
-                    }
-                  </div>
-                </fieldset>
-              }
-
-              <fieldset class="wiz-grupo">
-                <legend>¿De qué tienda?</legend>
-                <div class="wiz-opciones">
-                  @for (t of tiendas; track t) {
-                    <button
-                      type="button"
-                      class="wiz-opcion"
-                      [attr.aria-pressed]="tienda() === t"
-                      (click)="alternar(tienda, t)"
-                    >
-                      {{ t }}
-                    </button>
-                  }
-                </div>
-              </fieldset>
-
-              <fieldset class="wiz-grupo">
-                <legend>¿Hay que desmontar algo antes?</legend>
-                <div class="wiz-opciones">
-                  @for (v of ['Sí', 'No']; track v) {
-                    <button
-                      type="button"
-                      class="wiz-opcion"
-                      [attr.aria-pressed]="desmontar() === v"
-                      (click)="alternar(desmontar, v)"
-                    >
-                      {{ v }}
-                    </button>
-                  }
-                </div>
-              </fieldset>
-
-              <fieldset class="wiz-grupo">
-                <legend>¿Hay que fijarlo a la pared?</legend>
-                <div class="wiz-opciones">
-                  @for (v of ['Sí', 'No', 'No sé']; track v) {
-                    <button
-                      type="button"
-                      class="wiz-opcion"
-                      [attr.aria-pressed]="fijarPared() === v"
-                      (click)="alternar(fijarPared, v)"
-                    >
-                      {{ v }}
-                    </button>
-                  }
-                </div>
-              </fieldset>
-            }
-
-            <!-- ===== Paso 3: dónde y cuándo ===== -->
-            @case (3) {
               <div class="wiz-campo">
                 <label for="wiz-zona">Municipio o barrio</label>
                 <input
@@ -309,10 +196,122 @@
                   }
                 </div>
               </fieldset>
+
+              <button
+                type="button"
+                class="wiz-mas"
+                aria-controls="wiz-detalles"
+                [attr.aria-expanded]="detallesAbiertos()"
+                (click)="detallesAbiertos.set(!detallesAbiertos())"
+              >
+                {{ detallesAbiertos() ? '−' : '+' }} Detalles del montaje <small>(opcional)</small>
+              </button>
+              @if (detallesAbiertos()) {
+                <div id="wiz-detalles" class="wiz-detalles">
+                  @if (hayArmario()) {
+                    <fieldset class="wiz-grupo">
+                      <legend>Armario: ¿de qué tipo?</legend>
+                      <div class="wiz-opciones">
+                        @for (s of tipos[0].subtipos; track s.id) {
+                          <button
+                            type="button"
+                            class="wiz-opcion"
+                            [attr.aria-pressed]="subtipoDe('armario') === s.id"
+                            (click)="elegirSubtipo('armario', s.id)"
+                          >
+                            {{ s.nombre }}
+                          </button>
+                        }
+                      </div>
+                    </fieldset>
+                    <fieldset class="wiz-grupo">
+                      <legend>Armario: ¿qué altura?</legend>
+                      <div class="wiz-opciones">
+                        @for (a of ['Normal', 'Hasta el techo']; track a) {
+                          <button
+                            type="button"
+                            class="wiz-opcion"
+                            [attr.aria-pressed]="alturaArmario() === a"
+                            (click)="alternar(alturaArmario, a)"
+                          >
+                            {{ a }}
+                          </button>
+                        }
+                      </div>
+                    </fieldset>
+                  }
+
+                  @if (hayCocina()) {
+                    <fieldset class="wiz-grupo">
+                      <legend>Cocina: ¿de qué tamaño?</legend>
+                      <div class="wiz-opciones">
+                        @for (s of tipos[1].subtipos; track s.id) {
+                          <button
+                            type="button"
+                            class="wiz-opcion"
+                            [attr.aria-pressed]="subtipoDe('cocina') === s.id"
+                            (click)="elegirSubtipo('cocina', s.id)"
+                          >
+                            {{ s.nombre }}
+                          </button>
+                        }
+                      </div>
+                    </fieldset>
+                  }
+
+                  <fieldset class="wiz-grupo">
+                    <legend>¿De qué tienda?</legend>
+                    <div class="wiz-opciones">
+                      @for (t of tiendas; track t) {
+                        <button
+                          type="button"
+                          class="wiz-opcion"
+                          [attr.aria-pressed]="tienda() === t"
+                          (click)="alternar(tienda, t)"
+                        >
+                          {{ t }}
+                        </button>
+                      }
+                    </div>
+                  </fieldset>
+
+                  <fieldset class="wiz-grupo">
+                    <legend>¿Hay que desmontar algo antes?</legend>
+                    <div class="wiz-opciones">
+                      @for (v of ['Sí', 'No']; track v) {
+                        <button
+                          type="button"
+                          class="wiz-opcion"
+                          [attr.aria-pressed]="desmontar() === v"
+                          (click)="alternar(desmontar, v)"
+                        >
+                          {{ v }}
+                        </button>
+                      }
+                    </div>
+                  </fieldset>
+
+                  <fieldset class="wiz-grupo">
+                    <legend>¿Hay que fijarlo a la pared?</legend>
+                    <div class="wiz-opciones">
+                      @for (v of ['Sí', 'No', 'No sé']; track v) {
+                        <button
+                          type="button"
+                          class="wiz-opcion"
+                          [attr.aria-pressed]="fijarPared() === v"
+                          (click)="alternar(fijarPared, v)"
+                        >
+                          {{ v }}
+                        </button>
+                      }
+                    </div>
+                  </fieldset>
+                </div>
+              }
             }
 
-            <!-- ===== Paso 4: contacto ===== -->
-            @case (4) {
+            <!-- ===== Paso 3: contacto ===== -->
+            @case (3) {
               <div class="wiz-campo">
                 <label for="wiz-nombre">Nombre</label>
                 <input
@@ -332,51 +331,78 @@
                 }
               </div>
 
-              <div class="wiz-campo">
-                <label for="wiz-tel">Teléfono (para enviarte el precio por WhatsApp)</label>
-                <div class="wiz-tel">
-                  <span aria-hidden="true">+34</span>
-                  <input
-                    id="wiz-tel"
-                    data-campo="telefono"
-                    type="tel"
-                    inputmode="tel"
-                    autocomplete="tel"
-                    enterkeyhint="next"
-                    placeholder="612 345 678"
-                    [value]="telefono()"
-                    (input)="telefono.set($any($event.target).value)"
-                    (blur)="alSalirDe('telefono')"
-                    [attr.aria-invalid]="!!error('telefono')"
-                    [attr.aria-describedby]="error('telefono') ? 'err-telefono' : null"
-                  />
+              <fieldset class="wiz-grupo" [class.wiz-grupo-error]="!!error('contacto')">
+                <legend>¿Cómo prefieres que te contactemos?</legend>
+                <p class="wiz-ayuda wiz-ayuda-corta">Marca una, varias o todas.</p>
+                <div class="wiz-contacto">
+                  @for (c of contactos; track c.id) {
+                    <label class="wiz-contacto-op" [class.on]="contacto().includes(c.id)">
+                      <input
+                        type="checkbox"
+                        data-campo="contacto"
+                        [checked]="contacto().includes(c.id)"
+                        (change)="alternarContacto(c.id)"
+                      />
+                      <i aria-hidden="true"></i>
+                      <span>{{ c.nombre }}</span>
+                    </label>
+                  }
                 </div>
-                @if (error('telefono'); as e) {
-                  <p class="wiz-error" id="err-telefono">{{ e }}</p>
+                @if (error('contacto'); as e) {
+                  <p class="wiz-error" id="err-contacto">{{ e }}</p>
                 }
-              </div>
+              </fieldset>
+
+              @if (pideTelefono()) {
+                <div class="wiz-campo">
+                  <label for="wiz-tel">Teléfono</label>
+                  <div class="wiz-tel">
+                    <span aria-hidden="true">+34</span>
+                    <input
+                      id="wiz-tel"
+                      data-campo="telefono"
+                      type="tel"
+                      inputmode="tel"
+                      autocomplete="tel"
+                      enterkeyhint="next"
+                      placeholder="612 345 678"
+                      [value]="telefono()"
+                      (input)="telefono.set($any($event.target).value)"
+                      (blur)="alSalirDe('telefono')"
+                      [attr.aria-invalid]="!!error('telefono')"
+                      [attr.aria-describedby]="error('telefono') ? 'err-telefono' : null"
+                    />
+                  </div>
+                  @if (error('telefono'); as e) {
+                    <p class="wiz-error" id="err-telefono">{{ e }}</p>
+                  }
+                </div>
+              }
+
+              @if (pideCorreo()) {
+                <div class="wiz-campo">
+                  <label for="wiz-email">Correo</label>
+                  <input
+                    id="wiz-email"
+                    data-campo="email"
+                    type="email"
+                    inputmode="email"
+                    autocomplete="email"
+                    placeholder="nombre@correo.com"
+                    [value]="email()"
+                    (input)="email.set($any($event.target).value)"
+                    (blur)="alSalirDe('email')"
+                    [attr.aria-invalid]="!!error('email')"
+                    [attr.aria-describedby]="error('email') ? 'err-email' : null"
+                  />
+                  @if (error('email'); as e) {
+                    <p class="wiz-error" id="err-email">{{ e }}</p>
+                  }
+                </div>
+              }
 
               <div class="wiz-campo">
-                <label for="wiz-email">Correo <small>(opcional)</small></label>
-                <input
-                  id="wiz-email"
-                  data-campo="email"
-                  type="email"
-                  inputmode="email"
-                  autocomplete="email"
-                  [value]="email()"
-                  (input)="email.set($any($event.target).value)"
-                  (blur)="alSalirDe('email')"
-                  [attr.aria-invalid]="!!error('email')"
-                  [attr.aria-describedby]="error('email') ? 'err-email' : null"
-                />
-                @if (error('email'); as e) {
-                  <p class="wiz-error" id="err-email">{{ e }}</p>
-                }
-              </div>
-
-              <div class="wiz-campo">
-                <label for="wiz-notas">Algo más <small>(opcional)</small></label>
+                <label for="wiz-notas">Descripción <small>(opcional)</small></label>
                 <textarea
                   id="wiz-notas"
                   rows="3"
@@ -406,43 +432,21 @@
                 }
               </ul>
 
-              <label class="wiz-check">
-                <input
-                  type="checkbox"
-                  data-campo="privacidad"
-                  [checked]="privacidad()"
-                  (change)="privacidad.set($any($event.target).checked); alSalirDe('privacidad')"
-                  [attr.aria-invalid]="!!error('privacidad')"
-                  [attr.aria-describedby]="error('privacidad') ? 'err-privacidad' : null"
-                />
-                <span>
-                  He leído la
-                  <a href="/politica-privacidad" target="_blank" rel="noopener">política de privacidad</a>
-                  y acepto que me contactéis para darme el precio.
-                </span>
-              </label>
-              @if (error('privacidad'); as e) {
-                <p class="wiz-error" id="err-privacidad">{{ e }}</p>
-              }
+              <p class="wiz-legal">
+                Gratis y sin compromiso. Al enviar aceptas la
+                <a href="/politica-privacidad" target="_blank" rel="noopener">política de privacidad</a>.
+              </p>
 
               @if (errorEnvio()) {
                 <div class="wiz-fallo" role="alert">
                   <p>
                     <strong>No hemos podido enviar tu solicitud.</strong>
-                    No se pierde: envíala por WhatsApp con todo ya escrito.
+                    No se pierde nada: revisa tu conexión y pulsa «Reintentar».
                   </p>
-                  <a class="btn btn-primary" appWhatsapp="formulario-error" [mensaje]="mensajeWhatsapp()">
-                    Envíala por WhatsApp
-                  </a>
                 </div>
               }
             }
           }
-
-          <p class="wiz-wa">
-            ¿Prefieres escribirnos?
-            <a appWhatsapp="formulario" [mensaje]="mensajeWhatsapp()">Abrir WhatsApp</a>
-          </p>
         }
       </div>
 
@@ -472,7 +476,7 @@
               @if (paso() < pasos.length) {
                 Siguiente
               } @else {
-                {{ enviando() ? 'Enviando…' : errorEnvio() ? 'Reintentar' : 'Recibir mi precio' }}
+                {{ enviando() ? 'Enviando…' : errorEnvio() ? 'Reintentar' : 'Enviar solicitud' }}
               }
             </button>
           </div>

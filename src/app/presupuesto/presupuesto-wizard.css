@@ -1,0 +1,518 @@
+/* Formulario de presupuesto. Primero móvil: pantalla completa, botón fijo abajo y áreas táctiles
+   de 44 px o más. En pantallas grandes, ventana centrada. Usa los tokens de src/styles.css. */
+
+.wizard {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  background: rgba(15, 26, 32, 0.6);
+  animation: wiz-fundido 0.25s ease both;
+}
+@keyframes wiz-fundido {
+  from {
+    opacity: 0;
+  }
+}
+
+.wiz {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--ink);
+  outline: none;
+  animation: wiz-entrada 0.35s var(--ease) both;
+}
+@keyframes wiz-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/* Reseteos: el formulario usa sus propios botones y campos. */
+:where(.wiz button) {
+  font: inherit;
+  cursor: pointer;
+}
+:where(.wiz button:not(.btn)) {
+  border: 0;
+  background: none;
+  color: inherit;
+}
+:where(.wiz svg) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Cabecera ---------- */
+.wiz-cab {
+  flex: none;
+  padding: calc(10px + env(safe-area-inset-top)) 20px 0;
+}
+.wiz-cab-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wiz-progreso-texto {
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.wiz-cerrar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
+  border-radius: 50%;
+}
+.wiz-cerrar:hover {
+  background: var(--bg-2);
+}
+.wiz-cerrar svg {
+  width: 22px;
+  height: 22px;
+}
+.wiz-barra {
+  height: 4px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--bg-2);
+}
+.wiz-barra span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--green);
+  transition: width 0.35s var(--ease);
+}
+
+/* ---------- Cuerpo ---------- */
+.wiz-cuerpo {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 20px 24px;
+  -webkit-overflow-scrolling: touch;
+}
+.wiz-titulo,
+.wiz-exito h2 {
+  font-size: clamp(1.45rem, 6vw, 1.8rem);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  outline: none;
+}
+.wiz-ayuda {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+/* "Así trabajamos", versión corta junto al formulario. */
+.wiz-garantias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-3);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.wiz-garantias li::before {
+  content: '✓ ';
+  color: var(--green-d);
+}
+
+/* Paso 1: tarjetas */
+.wiz-tipos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+  padding: 0;
+  list-style: none;
+}
+.wiz-tipo {
+  display: flex;
+  flex-direction: column;
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.wiz-tipo.on {
+  border-color: var(--green);
+  background: var(--lime);
+}
+.wiz-tipo-elegir {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: 112px;
+  padding: 14px 14px 12px;
+  border-radius: 16px;
+  text-align: left;
+}
+.wiz-tipo-elegir app-icono-mueble {
+  --icono: 40px;
+}
+.wiz-tipo.on .wiz-tipo-elegir app-icono-mueble {
+  background: var(--surface);
+}
+.wiz-tipo-nombre {
+  font-size: 0.98rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.wiz-contador {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 10px 10px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--surface);
+}
+.wiz-contador button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--ink);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.wiz-contador button:hover:not(:disabled) {
+  background: var(--bg-2);
+}
+.wiz-contador button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.wiz-contador span {
+  min-width: 2ch;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Opciones con botones */
+.wiz-grupo {
+  margin: 20px 0 0;
+  padding: 0;
+  border: 0;
+}
+.wiz-grupo legend {
+  margin-bottom: 10px;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+.wiz-opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wiz-opcion {
+  min-height: 46px;
+  padding: 10px 18px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.96rem;
+  font-weight: 600;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.wiz-opcion:hover {
+  border-color: var(--ink-3);
+}
+.wiz-opcion[aria-pressed='true'] {
+  border-color: var(--green);
+  background: var(--lime);
+  color: var(--green-d);
+}
+
+.wiz-nota {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+/* Campos */
+.wiz-campo {
+  margin-top: 18px;
+}
+.wiz-campo label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.98rem;
+  font-weight: 650;
+}
+.wiz-campo label small {
+  color: var(--muted);
+  font-weight: 500;
+}
+.wiz-campo input,
+.wiz-campo textarea,
+.wiz-tel {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  /* 16 px o más: así el móvil no amplía la página al escribir. */
+  font: inherit;
+  font-size: 16px;
+}
+.wiz-campo textarea {
+  resize: vertical;
+}
+.wiz-campo input:focus,
+.wiz-campo textarea:focus,
+.wiz-tel:focus-within {
+  border-color: var(--green-d);
+  outline: 3px solid rgba(121, 176, 32, 0.25);
+  outline-offset: 0;
+}
+.wiz-campo input[aria-invalid='true'],
+.wiz-tel:has(input[aria-invalid='true']) {
+  border-color: #b3261e;
+}
+.wiz-tel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 0;
+}
+.wiz-tel span {
+  color: var(--muted);
+  font-weight: 600;
+}
+.wiz-tel input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  outline: none;
+}
+.wiz-campo-fecha {
+  max-width: 16rem;
+}
+.wiz-error {
+  margin-top: 6px;
+  color: #b3261e;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.wiz-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 20px;
+  font-size: 0.94rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+/* Enlace dentro del texto con área táctil de 44 px sin mover el texto. */
+.wiz-check a {
+  display: inline-block;
+  padding: 12px 0;
+  margin: -12px 0;
+}
+.wiz-check input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--green-d);
+}
+.wiz-check a,
+.wiz-wa a,
+.wiz-cruzada a {
+  color: var(--green-d);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.wiz-fallo {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1.5px solid #e8b4ae;
+  border-radius: 16px;
+  background: #fdf3f2;
+}
+.wiz-fallo p {
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.wiz-fallo .btn {
+  width: 100%;
+  margin-top: 12px;
+}
+.wiz-wa {
+  margin-top: 26px;
+  color: var(--muted);
+  font-size: 0.94rem;
+  text-align: center;
+}
+.wiz-wa a {
+  display: inline-block;
+  padding: 12px 6px;
+}
+
+/* Éxito */
+.wiz-exito {
+  padding-top: 12px;
+  text-align: center;
+}
+.wiz-exito-icono {
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--green-d);
+}
+.wiz-exito-icono svg {
+  width: 32px;
+  height: 32px;
+  stroke-width: 2.4;
+}
+.wiz-lead {
+  margin-top: 10px;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+.wiz-foto {
+  width: 100%;
+  margin-top: 24px;
+  white-space: normal;
+  text-align: center;
+}
+.wiz-foto svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.wiz-cruzada {
+  display: grid;
+  gap: 4px;
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+.wiz-cruzada a {
+  display: inline-block;
+  padding: 10px 4px;
+}
+
+/* ---------- Pie fijo ---------- */
+.wiz-pie {
+  flex: none;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.wiz-pie-resumen {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-align: center;
+}
+.wiz-pie-resumen strong {
+  color: var(--green-d);
+}
+.wiz-pie-botones {
+  display: flex;
+  gap: 10px;
+}
+.wiz-principal {
+  flex: 1;
+  min-height: 52px;
+  font-size: 1.02rem;
+}
+.wiz-principal:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.wiz-atras {
+  min-height: 52px;
+  padding-inline: 20px;
+}
+.wiz-pie > .wiz-principal {
+  width: 100%;
+}
+
+/* ---------- Pantallas grandes: ventana centrada ---------- */
+@media (min-width: 720px) {
+  .wizard {
+    padding: 24px;
+  }
+  .wiz {
+    width: min(620px, 100%);
+    height: min(820px, 100%);
+    border-radius: 28px;
+    box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.6);
+  }
+  .wiz-cab {
+    padding: 18px 28px 0;
+  }
+  .wiz-cuerpo {
+    padding: 22px 28px 28px;
+  }
+  .wiz-pie {
+    padding: 14px 28px 18px;
+  }
+  .wiz-tipos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wizard,
+  .wiz {
+    animation: none;
+  }
+  .wiz-barra span,
+  .wiz-tipo,
+  .wiz-opcion {
+    transition: none;
+  }
+}

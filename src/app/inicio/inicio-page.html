@@ -11,54 +11,60 @@
       </div>
       <div class="hero-overlay" aria-hidden="true"></div>
 
-      <div class="hero-headline-wrap">
-        <h1 class="hero-headline">MONTAJE DE MUEBLES<br />EN MADRID</h1>
-      </div>
-
       <div class="hero-bottom">
         <div class="hero-bottom-left">
-          <p class="hero-subcopy">
-            IKEA, LEROY MERLIN, OBRAMAT · PRECIO CERRADO ANTES DE IR · MÍNIMO 40 €
+          <div class="hero-eyebrow">
+            <span class="hero-eyebrow__dot" aria-hidden="true"></span>
+            <span>Montaje a domicilio · Madrid y alrededores</span>
+          </div>
+          <h1 class="hero-h1">MONTAJE DE MUEBLES<br />SIN SORPRESAS</h1>
+          <p class="hero-sub">
+            COCINAS, ARMARIOS PAX, DORMITORIOS Y SALÓN DE IKEA, LEROY MERLIN U OBRAMAT · PRECIO CERRADO ANTES DE IR
           </p>
-          <div class="hero-cta-row">
+          <div class="hero-actions">
             <button type="button" class="btn-pill-white" (click)="presupuesto.abrir()">
-              Calcular precio cerrado
+              Calcular mi montaje <span aria-hidden="true">→</span>
             </button>
-            <a class="hero-wa-pill" appWhatsapp="hero">WhatsApp directo</a>
+            <a class="btn-pill-ghost" appWhatsapp="hero">WhatsApp directo</a>
           </div>
         </div>
 
-        <div class="hero-social-proof">
-          <div class="avatar-stack" aria-hidden="true">
-            <span class="avatar-circle">ML</span>
-            <span class="avatar-circle">CR</span>
-            <span class="avatar-circle">JG</span>
-          </div>
-          <div class="rating-text">
-            <span class="rating-score">5,0 ★ en Google</span>
-            <span class="rating-label">Nivelación láser · Sin sorpresas</span>
-          </div>
-        </div>
-
-        <div class="hero-bottom-right">
+        <div class="hero-right">
           <div class="hero-thumbs" role="group" aria-label="Cambiar fotografía del proyecto">
-            @for (slide of heroSlides.slice(1); track slide.src; let i = $index) {
+            @for (slide of heroSlides; track slide.src; let i = $index) {
               <button
                 type="button"
                 class="hero-thumb"
-                [class.active]="heroIndex() === i + 1"
+                [class.is-active]="heroIndex() === i"
                 [attr.aria-label]="slide.ariaLabel"
-                [attr.aria-pressed]="heroIndex() === i + 1"
-                (click)="seleccionarHero(i + 1)"
+                [attr.aria-pressed]="heroIndex() === i"
+                (click)="seleccionarHero(i)"
               >
                 <img [src]="slide.src" [alt]="slide.alt" />
+                <span>{{ slide.etiqueta }}</span>
               </button>
             }
           </div>
 
-          <div class="hero-floating-card">
-            <div class="floating-price">Desde 40 €</div>
-            <div class="floating-caption">Servicio mínimo · Precio cerrado antes de ir</div>
+          <div class="hero-price-card" aria-label="Precios orientativos de montaje en Madrid">
+            <div class="hero-price-card__head">
+              <span>Precios orientativos Madrid 2026</span>
+              <span>Mínimo 40 €</span>
+            </div>
+            <div class="hero-price-card__grid">
+              <div class="hero-price-item">
+                <span>Armario PAX</span>
+                <strong>desde 65 €</strong>
+              </div>
+              <div class="hero-price-item">
+                <span>Cocina completa</span>
+                <strong>desde 120 €</strong>
+              </div>
+              <div class="hero-price-item">
+                <span>Servicio mínimo</span>
+                <strong>40 € cerrado</strong>
+              </div>
+            </div>
           </div>
         </div>
       </div>

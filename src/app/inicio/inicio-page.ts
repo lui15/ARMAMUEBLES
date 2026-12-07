@@ -20,6 +20,7 @@ import { SeoService } from '../seo.service';
 
 interface HeroSlide {
   readonly src: string;
+  readonly etiqueta: string;
   readonly alt: string;
   readonly ariaLabel: string;
 }
@@ -56,17 +57,20 @@ export class InicioPage {
 
   readonly heroSlides: readonly HeroSlide[] = [
     {
-      src: '/images/cocina-isla.webp',
-      alt: 'Montaje profesional de cocina con isla a domicilio en Madrid',
-      ariaLabel: 'Foto principal de cocina con isla',
+      src: '/images/cocina-grande.webp',
+      etiqueta: 'Cocina',
+      alt: 'Montaje de cocina integral con nivelación láser en Madrid',
+      ariaLabel: 'Ver foto de cocina completa',
     },
     {
-      src: '/images/cocina-grande.webp',
-      alt: 'Montaje de cocina integral con nivelación láser en Madrid',
-      ariaLabel: 'Cambiar a foto de cocina integral',
+      src: '/images/cocina-isla.webp',
+      etiqueta: 'Isla',
+      alt: 'Montaje profesional de cocina con isla a domicilio en Madrid',
+      ariaLabel: 'Cambiar a foto de cocina con isla',
     },
     {
       src: '/images/vestidor.webp',
+      etiqueta: 'Vestidor',
       alt: 'Montaje de vestidor a medida y armarios en Madrid',
       ariaLabel: 'Cambiar a foto de vestidor',
     },

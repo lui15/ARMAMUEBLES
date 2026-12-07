@@ -64,11 +64,17 @@ import { PresupuestoService } from '../presupuesto/presupuesto.service';
       flex-direction: column;
       height: 100%;
       overflow: hidden;
+      border: 1px solid var(--line);
       border-radius: var(--r-md);
       background: var(--surface);
+      box-shadow: 0 4px 16px -10px rgba(20, 20, 20, 0.08);
       transition:
-        box-shadow 0.5s var(--ease),
-        transform 0.5s var(--ease);
+        border-color 0.25s var(--ease),
+        box-shadow 0.4s var(--ease),
+        transform 0.4s var(--ease);
+    }
+    :host-context(.section-alt) .tarjeta {
+      background: #ffffff;
     }
     .tarjeta-foto {
       position: relative;
@@ -94,11 +100,13 @@ import { PresupuestoService } from '../presupuesto/presupuesto.service';
       left: 12px;
       padding: 5px 12px;
       border-radius: 999px;
-      background: #111111;
-      color: #ffffff;
-      border: 1px solid rgba(17, 17, 17, 0.16);
-      font-size: 0.74rem;
-      font-weight: 700;
+      background: rgba(250, 248, 245, 0.94);
+      backdrop-filter: blur(6px);
+      color: #876445;
+      border: 1px solid rgba(158, 120, 86, 0.35);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
     }
     .tarjeta-cuerpo {
       display: flex;
@@ -107,17 +115,21 @@ import { PresupuestoService } from '../presupuesto/presupuesto.service';
       padding: 20px 20px 18px;
     }
     .tarjeta-cat {
-      color: var(--green-d);
-      font-size: 0.78rem;
+      color: var(--green);
+      font-size: 0.72rem;
       font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
     }
     h3 {
       margin-top: 6px;
+      font-size: 1.08rem;
+      font-weight: 600;
     }
     p {
       margin-top: 8px;
       color: var(--muted);
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       line-height: 1.55;
     }
     ul {
@@ -145,27 +157,36 @@ import { PresupuestoService } from '../presupuesto/presupuesto.service';
       align-items: flex-end;
       gap: 12px;
       margin-top: auto;
-      padding-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
     }
     .tarjeta-precio {
       color: var(--ink);
-      font-size: 1.3rem;
+      font-family: var(--display);
+      font-size: 1.35rem;
       font-weight: 600;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.025em;
       line-height: 1.15;
     }
     .tarjeta-precio small {
       display: block;
       margin-bottom: 4px;
       color: var(--muted);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 500;
-      letter-spacing: 0;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .tarjeta-pie .btn-ink {
+      min-height: 40px;
+      padding: 6px 18px;
+      font-size: 0.84rem;
     }
     @media (hover: hover) {
       .tarjeta:hover {
-        box-shadow: var(--sh);
-        transform: translateY(-5px);
+        border-color: #d6cfc3;
+        box-shadow: 0 18px 36px -20px rgba(20, 20, 20, 0.16);
+        transform: translateY(-4px);
       }
       .tarjeta:hover img {
         transform: scale(1.05);

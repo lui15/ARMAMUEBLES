@@ -32,18 +32,21 @@ h2 {
 }
 .mp-buscar input {
   width: 100%;
-  min-height: 52px;
-  padding: 12px 16px 12px 46px;
-  border: 1.5px solid var(--line);
+  min-height: 50px;
+  padding: 12px 18px 12px 46px;
+  border: 1px solid var(--line);
   border-radius: 999px;
-  background: var(--surface);
+  background: #ffffff;
   color: var(--ink);
   font: inherit;
   font-size: 16px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
 .mp-buscar input:focus {
-  border-color: var(--green-d);
-  outline: 3px solid rgba(121, 176, 32, 0.25);
+  border-color: var(--green);
+  outline: 3px solid rgba(158, 120, 86, 0.18);
   outline-offset: 0;
 }
 .mp-contador {
@@ -76,14 +79,18 @@ h2 {
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
-  background: var(--surface);
+  background: #ffffff;
+  box-shadow: var(--sh-sm);
 }
 .mp-tabla thead th {
-  padding: 12px 16px;
+  padding: 14px 18px;
   border-bottom: 1px solid var(--line);
+  background: var(--surface);
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: 0.74rem;
   font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   text-align: left;
 }
 .mp-tabla tbody tr + tr > * {
@@ -91,7 +98,7 @@ h2 {
 }
 .mp-tabla td,
 .mp-tabla tbody th {
-  padding: 12px 16px;
+  padding: 14px 18px;
   vertical-align: middle;
   text-align: left;
 }
@@ -115,14 +122,18 @@ h2 {
 }
 .mp-precio {
   color: var(--ink);
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-family: var(--display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 .mp-precio small {
-  color: var(--muted);
-  font-size: 0.78rem;
-  font-weight: 500;
+  color: var(--green);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .mp-accion {
   width: 1%;
@@ -134,18 +145,28 @@ h2 {
 
 .mp-vacio {
   margin-top: 28px;
-  padding: 24px;
+  padding: 28px 24px;
+  border: 1px solid var(--line);
   border-radius: var(--r-md);
-  background: var(--surface);
+  background: #ffffff;
   text-align: center;
 }
 .mp-vacio .btn {
-  margin-top: 12px;
+  margin-top: 14px;
 }
 .mp-nota {
-  margin-top: 18px;
-  color: var(--muted);
+  margin-top: 20px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--green);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink-3);
   font-size: 0.9rem;
+  line-height: 1.5;
+}
+.section-alt .mp-nota {
+  background: #ffffff;
 }
 
 /* ---------- Otros precios y factores ---------- */
@@ -212,17 +233,20 @@ h2 {
 .mp-ejemplos li {
   display: grid;
   gap: 6px;
-  padding: 20px;
+  padding: 22px;
+  border: 1px solid var(--line);
   border-radius: var(--r-md);
-  background: var(--bg-2);
+  background: var(--surface);
 }
 .mp-ejemplos span {
   color: var(--muted);
   font-size: 0.94rem;
 }
 .mp-ejemplos b {
-  color: var(--green-d);
-  font-size: 1.25rem;
+  color: var(--green);
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-weight: 600;
 }
 
 /* ---------- Móvil: cada fila es una tarjeta ---------- */
@@ -260,10 +284,10 @@ h2 {
       'foto precio accion';
     align-items: center;
     gap: 2px 12px;
-    padding: 10px;
+    padding: 12px;
     border: 1px solid var(--line);
-    border-radius: 16px;
-    background: var(--surface);
+    border-radius: var(--r-md);
+    background: #ffffff;
   }
   .mp-tabla tbody tr + tr > * {
     border-top: 0;

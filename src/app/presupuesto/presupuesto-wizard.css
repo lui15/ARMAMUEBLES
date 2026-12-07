@@ -7,7 +7,8 @@
   z-index: 300;
   display: grid;
   place-items: center;
-  background: rgba(15, 26, 32, 0.6);
+  background: rgba(20, 21, 23, 0.62);
+  backdrop-filter: blur(4px);
   animation: wiz-fundido 0.25s ease both;
 }
 @keyframes wiz-fundido {
@@ -22,7 +23,7 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: var(--surface);
+  background: #ffffff;
   color: var(--ink);
   outline: none;
   animation: wiz-entrada 0.35s var(--ease) both;
@@ -88,7 +89,7 @@
   margin-top: 6px;
   overflow: hidden;
   border-radius: 4px;
-  background: var(--bg-2);
+  background: var(--line);
 }
 .wiz-barra span {
   display: block;
@@ -148,8 +149,8 @@
 .wiz-tipo {
   display: flex;
   flex-direction: column;
-  border: 1.5px solid var(--line);
-  border-radius: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
   background: var(--surface);
   transition:
     border-color 0.2s,
@@ -187,8 +188,9 @@
   justify-content: space-between;
   margin: 0 10px 10px;
   padding: 2px;
+  border: 1px solid var(--line);
   border-radius: 999px;
-  background: var(--surface);
+  background: #ffffff;
 }
 .wiz-contador button {
   display: grid;
@@ -235,22 +237,24 @@
 .wiz-opcion {
   min-height: 46px;
   padding: 10px 18px;
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--surface);
+  color: var(--ink);
   font-size: 0.96rem;
   font-weight: 600;
   transition:
     border-color 0.2s,
-    background 0.2s;
+    background 0.2s,
+    color 0.2s;
 }
 .wiz-opcion:hover {
-  border-color: var(--ink-3);
+  border-color: var(--green);
 }
 .wiz-opcion[aria-pressed='true'] {
-  border-color: var(--green);
-  background: var(--lime);
-  color: var(--green-d);
+  border-color: var(--forest);
+  background: var(--forest);
+  color: #ffffff;
 }
 
 .wiz-nota {
@@ -280,7 +284,7 @@
   width: 100%;
   min-height: 52px;
   padding: 12px 16px;
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--surface);
   color: var(--ink);
@@ -294,8 +298,9 @@
 .wiz-campo input:focus,
 .wiz-campo textarea:focus,
 .wiz-tel:focus-within {
-  border-color: var(--green-d);
-  outline: 3px solid rgba(121, 176, 32, 0.25);
+  background: #ffffff;
+  border-color: var(--green);
+  outline: 3px solid rgba(158, 120, 86, 0.2);
   outline-offset: 0;
 }
 .wiz-campo input[aria-invalid='true'],
@@ -488,8 +493,9 @@
   .wiz {
     width: min(620px, 100%);
     height: min(820px, 100%);
-    border-radius: 28px;
-    box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.6);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.5);
   }
   .wiz-cab {
     padding: 18px 28px 0;

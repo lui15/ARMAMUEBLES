@@ -28,14 +28,16 @@ import { SeoService } from '../seo.service';
       justify-content: center;
       gap: 12px;
       padding: 24px;
+      background: var(--bg);
       text-align: center;
-      color: #1b2b34;
+      color: var(--ink);
     }
     .nf-code {
       margin: 0;
+      font-family: var(--display);
       font-size: 4rem;
-      font-weight: 800;
-      color: #72a91f;
+      font-weight: 600;
+      color: var(--green);
     }
     h1 {
       margin: 0;
@@ -44,16 +46,21 @@ import { SeoService } from '../seo.service';
     p {
       margin: 0;
       max-width: 460px;
+      color: var(--muted);
       line-height: 1.6;
     }
     a {
       margin-top: 12px;
-      padding: 12px 22px;
+      padding: 12px 24px;
       border-radius: 999px;
-      background: #72a91f;
+      background: var(--forest);
       color: #fff;
-      font-weight: 700;
+      font-weight: 600;
       text-decoration: none;
+      transition: background 0.2s;
+    }
+    a:hover {
+      background: var(--green);
     }
   `,
 })

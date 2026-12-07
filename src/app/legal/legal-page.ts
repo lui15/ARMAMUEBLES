@@ -183,20 +183,24 @@ const PAGINAS_LEGALES = {
     :host {
       display: block;
       min-height: 100vh;
-      background: #fff;
+      background: var(--bg);
       font-family: var(--ui);
     }
     .legal {
       max-width: 760px;
       margin: 0 auto;
-      padding: 40px 24px 72px;
-      color: #1b2b34;
+      padding: calc(var(--hh) + 32px) 24px 72px;
+      color: var(--ink-2);
       line-height: 1.65;
     }
     .volver {
-      color: #72a91f;
-      font-weight: 700;
+      color: var(--green-d);
+      font-weight: 600;
       text-decoration: none;
+    }
+    .volver:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
     h1 {
       margin: 24px 0 16px;

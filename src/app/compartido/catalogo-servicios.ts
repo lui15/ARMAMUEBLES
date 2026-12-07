@@ -85,14 +85,14 @@ import { TarjetaServicio } from './tarjeta-servicio';
       gap: 6px;
     }
     .categorias button {
-      min-height: 42px;
-      padding: 6px 18px;
+      min-height: 40px;
+      padding: 6px 16px;
       border: 1px solid var(--line);
       border-radius: 999px;
-      background: transparent;
+      background: #ffffff;
       color: var(--ink-3);
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-size: 0.86rem;
+      font-weight: 500;
       white-space: nowrap;
       transition:
         background 0.2s,
@@ -100,12 +100,14 @@ import { TarjetaServicio } from './tarjeta-servicio';
         border-color 0.2s;
     }
     .categorias button:hover {
-      border-color: var(--ink-3);
+      border-color: var(--green);
+      color: var(--ink);
     }
     .categorias button.on {
-      border-color: #111111;
-      background: #111111;
+      border-color: var(--forest);
+      background: var(--forest);
       color: #ffffff;
+      font-weight: 600;
     }
     .controles {
       display: flex;
@@ -115,17 +117,23 @@ import { TarjetaServicio } from './tarjeta-servicio';
     .campo input,
     .campo select {
       width: 13.5rem;
-      min-height: 42px;
+      min-height: 40px;
       padding: 6px 16px;
       border: 1px solid var(--line);
       border-radius: 999px;
-      background: var(--surface);
-      font-size: 0.88rem;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 0.86rem;
+    }
+    .campo input:focus,
+    .campo select:focus {
+      border-color: var(--green);
+      outline: none;
     }
     .rejilla {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
-      gap: 16px;
+      gap: 20px;
     }
     .vacio {
       padding: 48px 24px;

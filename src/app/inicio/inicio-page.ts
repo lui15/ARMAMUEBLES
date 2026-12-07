@@ -57,9 +57,9 @@ export class InicioPage {
 
   readonly heroSlides: readonly HeroSlide[] = [
     {
-      src: '/images/cocina-grande.webp',
+      src: '/images/hero-cocina-hd.webp',
       etiqueta: 'Cocina',
-      alt: 'Montaje de cocina integral con nivelación láser en Madrid',
+      alt: 'Montaje de cocina integral con isla y electrodomésticos en Madrid',
       ariaLabel: 'Ver foto de cocina completa',
     },
     {

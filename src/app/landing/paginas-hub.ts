@@ -11,7 +11,7 @@ export const PAGINAS_HUB: PaginaSeo[] = [
   {
     path: '',
     tipo: 'inicio',
-    title: `Montaje de muebles a domicilio en Madrid desde ${eurMinimoPlano()} | ArmaMuebles`,
+    title: 'Montaje de Muebles a Domicilio en Madrid | ArmaMuebles',
     description: meta(
       ['Presupuesto ajustado', 'Llevamos herramientas', 'Nos llevamos los cartones'],
       'Montamos muebles IKEA y cocinas a domicilio en Madrid.',

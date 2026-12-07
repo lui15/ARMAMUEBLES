@@ -103,9 +103,9 @@ import { TarjetaServicio } from './tarjeta-servicio';
       border-color: var(--ink-3);
     }
     .categorias button.on {
-      border-color: var(--ink);
-      background: var(--ink);
-      color: #fff;
+      border-color: #111111;
+      background: #111111;
+      color: #ffffff;
     }
     .controles {
       display: flex;

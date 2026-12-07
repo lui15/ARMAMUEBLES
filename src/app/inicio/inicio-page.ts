@@ -1,104 +1,109 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
-  WritableSignal,
-  afterNextRender,
+  computed,
   inject,
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { CountDirective, REDUCIR_MOVIMIENTO, RevealDirective } from '../compartido/animaciones';
-import { CtaFinal, FaqLista, ProcesoPasos } from '../compartido/bloques';
+import { FaqLista, ProcesoPasos } from '../compartido/bloques';
 import { CatalogoServicios } from '../compartido/catalogo-servicios';
-import { IconoMueble } from '../compartido/icono-mueble';
-import { Opiniones } from '../compartido/opiniones';
-import { srcsetDe } from '../compartido/imagenes';
 import { WhatsappLink } from '../compartido/enlaces-contacto';
-import {
-  ELECTRODOMESTICOS,
-  ID_SOLO_ELECTRO,
-  LOGOS_MARCAS,
-  MARCAS,
-  SERVICIOS,
-  eur,
-  eurMinimo,
-  ZONAS,
-  servicioPorId,
-} from '../datos/catalogo';
+import { srcsetDe } from '../compartido/imagenes';
+import { Opiniones } from '../compartido/opiniones';
+import { eurMinimo } from '../datos/catalogo';
 import { crearJsonLd, urlDePagina } from '../landing/esquema';
-import { INDICE_PAGINAS as PAGINAS } from '../landing/indice.generado';
 import { PAGINAS_HUB } from '../landing/paginas-hub';
 import { PresupuestoService } from '../presupuesto/presupuesto.service';
 import { SeoService } from '../seo.service';
-import { KitchenScene } from './kitchen-scene';
 
-/** Palabras que se deslizan en el texto bajo el titular. */
-const PIEZAS = [
-  { nombre: 'mesita de noche', icono: 8 },
-  { nombre: 'estantería', icono: 15 },
-  { nombre: 'armario', icono: 5 },
-  { nombre: 'cama', icono: 9 },
-  { nombre: 'cómoda', icono: 10 },
-  { nombre: 'escritorio', icono: 14 },
-  { nombre: 'mueble de TV', icono: 11 },
-  { nombre: 'mesa de comedor', icono: 13 },
-];
+interface HeroSlide {
+  readonly src: string;
+  readonly alt: string;
+  readonly ariaLabel: string;
+}
+
+interface EspacioDestacado {
+  readonly ruta: string;
+  readonly titulo: string;
+  readonly descripcion: string;
+  readonly foto: string;
+  readonly alt: string;
+  readonly destacado?: boolean;
+}
 
 @Component({
   selector: 'app-inicio',
   standalone: true,
   imports: [
     RouterLink,
-    RevealDirective,
-    CountDirective,
-    IconoMueble,
-    KitchenScene,
     Opiniones,
     WhatsappLink,
     CatalogoServicios,
     ProcesoPasos,
     FaqLista,
-    CtaFinal,
   ],
   templateUrl: './inicio-page.html',
   styleUrl: './inicio-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InicioPage {
-  private readonly destroyRef = inject(DestroyRef);
   readonly presupuesto = inject(PresupuestoService);
-
   readonly pagina = PAGINAS_HUB.find((p) => p.path === '')!;
   readonly minimo = eurMinimo();
   readonly srcset = srcsetDe;
-  readonly cifras = {
-    servicios: SERVICIOS.length,
-    tiendas: MARCAS.length,
-    municipios: ZONAS.filter((z) => z !== 'Madrid capital' && z !== 'Otra zona de Madrid').length,
-    desde: Math.min(...SERVICIOS.map((s) => s.precioDesde)),
-  };
-  readonly piezas = PIEZAS;
-  readonly pieza = signal(0);
-  readonly piezaPrev = signal(-1);
-  readonly electrodomesticos = ELECTRODOMESTICOS;
-  readonly soloElectro = servicioPorId(ID_SOLO_ELECTRO);
 
-  /** Doble lista para que la cinta de tiendas se repita sin saltos. */
-  readonly cinta = [...LOGOS_MARCAS, ...LOGOS_MARCAS];
-
-  readonly estancias = [
-    { path: 'montaje-cocinas-madrid', titulo: 'Cocinas', desde: eur(1), foto: './images/cocina-isla.webp', alt: 'Cocina con isla central', clase: 'grande' },
-    { path: 'montaje-armarios-madrid', titulo: 'Armarios y vestidores', desde: eur(5), foto: './images/armario-correderas.webp', alt: 'Armario de puertas correderas', clase: '' },
-    { path: 'montaje-dormitorios-madrid', titulo: 'Dormitorios', desde: eur(8), foto: './images/cama.webp', alt: 'Cama con estructura en un dormitorio', clase: '' },
-    { path: 'montaje-salones-madrid', titulo: 'Salones', desde: eur(11), foto: './images/mueble-tv.webp', alt: 'Mueble de televisión en un salón', clase: '' },
-    { path: 'montaje-mesas-escritorios-madrid', titulo: 'Mesas y escritorios', desde: eur(13), foto: './images/escritorio.webp', alt: 'Escritorio de trabajo', clase: '' },
-    { path: 'montaje-muebles-bano-madrid', titulo: 'Baños', desde: eur(18), foto: './images/muebles-bano.webp', alt: 'Mueble de baño con cajones', clase: '' },
+  readonly heroSlides: readonly HeroSlide[] = [
+    {
+      src: '/images/cocina-isla.webp',
+      alt: 'Montaje profesional de cocina con isla a domicilio en Madrid',
+      ariaLabel: 'Foto principal de cocina con isla',
+    },
+    {
+      src: '/images/cocina-grande.webp',
+      alt: 'Montaje de cocina integral con nivelación láser en Madrid',
+      ariaLabel: 'Cambiar a foto de cocina integral',
+    },
+    {
+      src: '/images/vestidor.webp',
+      alt: 'Montaje de vestidor a medida y armarios en Madrid',
+      ariaLabel: 'Cambiar a foto de vestidor',
+    },
   ];
 
-  readonly paginasZona = PAGINAS.filter((p) => p.tipo === 'zona');
-  readonly paginasMarca = PAGINAS.filter((p) => p.tipo === 'marca');
+  readonly heroIndex = signal(0);
+  readonly heroActual = computed(
+    () => this.heroSlides[this.heroIndex()] ?? this.heroSlides[0],
+  );
+
+  readonly espacios: readonly EspacioDestacado[] = [
+    {
+      ruta: '/montaje-cocinas-madrid',
+      titulo: 'Cocinas completas',
+      descripcion:
+        'Módulos bajos y altos, columnas, islas y nivelación láser con ajuste fino de puertas y cajones.',
+      foto: '/images/cocina-mediana.webp',
+      alt: 'Montaje de cocinas completas de IKEA, Leroy Merlin y Obramat en Madrid',
+    },
+    {
+      ruta: '/montaje-armarios-madrid',
+      titulo: 'Armarios PAX y vestidores',
+      descripcion:
+        'Puertas correderas o abatibles, cajoneras interiores, iluminación y anclaje seguro a pared.',
+      foto: '/images/armario-correderas.webp',
+      alt: 'Montaje de armarios PAX con puertas correderas y anclaje a pared en Madrid',
+      destacado: true,
+    },
+    {
+      ruta: '/montaje-dormitorios-madrid',
+      titulo: 'Dormitorios y salón',
+      descripcion:
+        'Camas canapé, cómodas, mesillas, librerías y muebles de TV suspendidos listos para usar.',
+      foto: '/images/cama.webp',
+      alt: 'Montaje de dormitorios, camas canapé y muebles de salón en Madrid',
+    },
+  ];
 
   constructor() {
     inject(SeoService).update({
@@ -108,26 +113,9 @@ export class InicioPage {
       imagen: this.pagina.imagen,
       jsonLd: crearJsonLd(this.pagina),
     });
-
-    afterNextRender(() => this.iniciarRotadores());
   }
 
-  private iniciarRotadores(): void {
-    if (REDUCIR_MOVIMIENTO) return;
-
-    const girar = (
-      actual: WritableSignal<number>,
-      previa: WritableSignal<number>,
-      total: number,
-      ms: number,
-    ) => {
-      const id = setInterval(() => {
-        previa.set(actual());
-        actual.set((actual() + 1) % total);
-      }, ms);
-      this.destroyRef.onDestroy(() => clearInterval(id));
-    };
-
-    girar(this.pieza, this.piezaPrev, PIEZAS.length, 2900);
+  seleccionarHero(indice: number): void {
+    this.heroIndex.set(indice);
   }
 }

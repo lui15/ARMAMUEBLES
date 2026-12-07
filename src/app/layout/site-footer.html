@@ -1,7 +1,18 @@
 <footer class="site-footer">
   <div class="container">
     <div class="pie-marca">
-      <a class="pie-wordmark" routerLink="/">Arma<em>Muebles</em></a>
+      <a class="pie-wordmark" routerLink="/" aria-label="ArmaMuebles, ir al inicio">
+        <svg class="pie-logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M5.5 26.5L16 5.5L26.5 26.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter" />
+          <path d="M10 19.5H22" stroke="#C89D6C" stroke-width="1.7" stroke-linecap="square" />
+          <path d="M16 5.5V12.5" stroke="#C89D6C" stroke-width="1.5" stroke-linecap="square" />
+          <path d="M3.5 26.5H8.5M23.5 26.5H28.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+        </svg>
+        <span class="pie-logo-text">
+          <span class="pie-logo-name">ARMA<em>MUEBLES</em></span>
+          <span class="pie-logo-sub">MADRID</span>
+        </span>
+      </a>
       <div class="pie-contacto">
         <p>Montaje de muebles y cocinas a domicilio en Madrid.</p>
         <a appTelefono="pie">{{ telefonoVisible }}</a>

@@ -94,8 +94,9 @@ import { PresupuestoService } from '../presupuesto/presupuesto.service';
       left: 12px;
       padding: 5px 12px;
       border-radius: 999px;
-      background: rgba(255, 254, 250, 0.94);
-      color: var(--ink);
+      background: #111111;
+      color: #ffffff;
+      border: 1px solid rgba(17, 17, 17, 0.16);
       font-size: 0.74rem;
       font-weight: 700;
     }

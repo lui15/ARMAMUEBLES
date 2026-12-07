@@ -1,280 +1,199 @@
-<!-- ================= INICIO ================= -->
-<section class="hero" id="inicio">
-  <div class="container hero-grid">
-    <div class="hero-copia">
-      <span class="kicker rise" style="--i: 0">Montaje a domicilio · Madrid</span>
-
-      <h1 class="rise" style="--i: 1">
-        Montaje de muebles en Madrid <em>desde {{ minimo }}</em>
-      </h1>
-      <p class="hero-cerrado rise" style="--i: 2">Precio cerrado antes de ir.</p>
-
-      <p class="hero-sub rise" style="--i: 2">
-        Montamos tu
-        <span class="slot slot-pieza" aria-hidden="true">
-          @for (p of piezas; track p.nombre; let i = $index) {
-            <span [class.on]="i === pieza()" [class.out]="i === piezaPrev()">
-              <app-icono-mueble [id]="p.icono" />
-              {{ p.nombre }}
-            </span>
-          }
-        </span>
-        <span class="sr-only">mesita de noche, estantería, armario, cama, cómoda, escritorio o mesa</span>
-      </p>
-
-      <p class="hero-texto rise" style="--i: 3">
-        Cocinas con <strong>electrodomésticos colocados</strong>, armarios, dormitorios y salones, a
-        domicilio y sin complicaciones. Tú compras, nosotros lo dejamos montado, nivelado y listo para
-        usar.
-      </p>
-
-      <div class="hero-acciones rise" style="--i: 4">
-        <button type="button" class="btn btn-primary btn-lg" (click)="presupuesto.abrir()">
-          Precio en 1 minuto
-          <span class="arrow">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
-          </span>
-        </button>
-        <a class="btn btn-ghost btn-lg" appWhatsapp="portada">WhatsApp</a>
-      </div>
-
-      <ul class="hero-ventajas rise" style="--i: 5">
-        <li>Llevamos las herramientas</li>
-        <li>Nos llevamos los cartones</li>
-        <li>Sin compromiso</li>
-      </ul>
-    </div>
-
-    <!-- Prerenderizada (sin saltos); su JavaScript se activa al verse, para no retrasar el LCP. -->
-    @defer (hydrate on viewport) {
-      <app-kitchen-scene class="rise" style="--i: 2" />
-    }
-  </div>
-</section>
-
-<!-- ================= CINTA DE TIENDAS ================= -->
-<section class="cinta" aria-label="Tiendas cuyos muebles montamos">
-  <span class="cinta-titulo">Montamos muebles de</span>
-  <div class="cinta-ventana" aria-hidden="true">
-    <div class="cinta-pista">
-      @for (m of cinta; track $index) {
-        <span class="cinta-marca">
-          @if (m.logo) {
-            <img class="logo-marca" [src]="m.logo" alt="" [width]="m.ancho" [height]="m.alto" [style.--logo]="m.escala" />
-          } @else {
-            <span class="marca-texto">{{ m.nombre }}</span>
-          }
-        </span>
-      }
-    </div>
-  </div>
-  <span class="sr-only">IKEA, Leroy Merlin, Obramat, Conforama, Bricomart y Brico Depot</span>
-  <small class="cinta-nota">
-    Montamos muebles comprados en estas tiendas. Marcas de sus propietarios; no estamos afiliados a
-    ellas.
-  </small>
-</section>
-
-<!-- ================= ASÍ TRABAJAMOS ================= -->
-@defer (hydrate on viewport) {
-  <app-proceso-pasos />
-}
-
-<!-- ================= OPINIONES ================= -->
-@defer (hydrate on viewport) {
-  <app-opiniones formato="carrusel" path="" />
-}
-
-<!-- ================= PRECIO Y CONFIANZA ================= -->
-<section class="confianza" aria-label="Por qué elegirnos">
-  <div class="container confianza-grid">
-    <div class="confianza-precio" appReveal>
-      <span>Nuestros montajes</span>
-      <strong>Desde {{ minimo }}</strong>
-      <small>Precios con IVA incluido</small>
-    </div>
-    <ul class="confianza-puntos">
-      <li appReveal [appRevealDelay]="80">
-        <strong>Precio cerrado antes de ir</strong>
-        <span>A partir de lo que nos cuentas o de una foto</span>
-      </li>
-      <li appReveal [appRevealDelay]="160">
-        <strong>Llevamos las herramientas</strong>
-        <span>Nivelado y anclado a la pared cuando hace falta</span>
-      </li>
-      <li appReveal [appRevealDelay]="240">
-        <strong>Nos llevamos los cartones</strong>
-        <span>Y los plásticos, al terminar</span>
-      </li>
-    </ul>
-  </div>
-</section>
-
-<!-- ================= ESTADÍSTICAS ================= -->
-<!-- Datos calculados desde el catálogo: siempre coinciden con lo que ofrece la web. -->
-<section class="cifras" aria-label="El servicio en cifras">
-  <div class="container cifras-grid">
-    <div appReveal="zoom">
-      <strong><span [appCount]="cifras.servicios">{{ cifras.servicios }}</span></strong>
-      <p>Tipos de montaje con precio</p>
-    </div>
-    <div appReveal="zoom" [appRevealDelay]="100">
-      <strong><span [appCount]="cifras.tiendas">{{ cifras.tiendas }}</span></strong>
-      <p>Tiendas cuyos muebles montamos</p>
-    </div>
-    <div appReveal="zoom" [appRevealDelay]="200">
-      <strong><span [appCount]="cifras.municipios">{{ cifras.municipios }}</span></strong>
-      <p>Municipios, además de Madrid capital</p>
-    </div>
-    <div appReveal="zoom" [appRevealDelay]="300">
-      <strong><span [appCount]="cifras.desde">{{ cifras.desde }}</span><i> €</i></strong>
-      <p>Precio de partida del montaje</p>
-    </div>
-  </div>
-</section>
-
-<!-- ================= ESTANCIAS ================= -->
-<section class="section" id="estancias">
-  <div class="container">
-    <div class="section-heading" appReveal>
-      <div>
-        <span class="kicker">{{ pagina.kicker }}</span>
-        <h2>Cada estancia, <em>lista para estrenar</em></h2>
-      </div>
-      <p>{{ pagina.intro }}</p>
-    </div>
-
-    <ul class="estancias-grid">
-      @for (e of estancias; track e.path; let i = $index) {
-        <li [class]="e.clase" appReveal [appRevealDelay]="i * 60">
-          <a class="estancia" [routerLink]="'/' + e.path">
-            <img [src]="e.foto" [attr.srcset]="srcset(e.foto)" sizes="(max-width: 860px) 50vw, 25vw" [alt]="e.alt" width="800" height="1000" loading="lazy" decoding="async" />
-            <span class="estancia-texto">
-              <strong>{{ e.titulo }}</strong>
-              <small>Desde {{ e.desde }}</small>
-            </span>
-          </a>
-        </li>
-      }
-    </ul>
-    <p class="estancias-mas"><a class="link-flecha" routerLink="/servicios">Ver todos los servicios</a></p>
-  </div>
-</section>
-
-<!-- ================= DESARROLLO ================= -->
-<section class="section section-alt" id="detalle">
-  <div class="container detalle">
-    <div appReveal>
-      <h2>{{ pagina.h2 }}</h2>
-    </div>
-    <div>
-      @for (parrafo of pagina.parrafos; track parrafo) {
-        <p class="detalle-parrafo" appReveal>{{ parrafo }}</p>
-      }
-      <ul class="detalle-bloques">
-        @for (bloque of pagina.bloques; track bloque.titulo) {
-          <li appReveal>
-            <h3>{{ bloque.titulo }}</h3>
-            <p>{{ bloque.texto }}</p>
-          </li>
-        }
-      </ul>
-    </div>
-  </div>
-</section>
-
-<!-- ================= CATÁLOGO ================= -->
-<section class="section" id="servicios">
-  <div class="container">
-    <div class="section-heading" appReveal>
-      <div>
-        <span class="kicker">Qué podemos montar</span>
-        <h2>Desde una mesita de noche hasta <em>una cocina completa</em></h2>
-      </div>
-      <p>
-        Cuéntanos qué necesitas y nos encargamos del montaje. En las cocinas, los electrodomésticos
-        van siempre incluidos.
-      </p>
-    </div>
-    <app-catalogo-servicios />
-  </div>
-</section>
-
-<!-- ================= ELECTRODOMÉSTICOS ================= -->
-<section class="section-tight">
-  <div class="container">
-    <div class="electro" appReveal="zoom">
-      <div class="electro-foto">
+<div class="am-page">
+  <div class="am-shell">
+    <!-- 1. HERO EN TARJETA REDONDEADA (24px) -->
+    <section class="hero-card" id="inicio" aria-label="Presentación principal">
+      <div class="hero-bg">
         <img
-          src="./images/cocina-grande.webp"
-          srcset="./images/cocina-grande-480.webp 480w, ./images/cocina-grande.webp 736w"
-          sizes="(max-width: 860px) calc(100vw - 40px), 40vw"
-          alt="Cocina con electrodomésticos integrados"
-          width="736"
-          height="589"
-          loading="lazy"
-          decoding="async"
+          [src]="heroActual().src"
+          [alt]="heroActual().alt"
+          fetchpriority="high"
         />
       </div>
-      <div class="electro-copia">
-        <span class="kicker">Incluido en todas las cocinas</span>
-        <h2>Montamos la cocina y <em>colocamos tus electrodomésticos</em></h2>
-        <p>
-          Da igual el tamaño de tu cocina: la colocación de los electrodomésticos va incluida en el
-          montaje. Los dejamos en su hueco, ajustados y bien integrados en el mobiliario.
-        </p>
-        <ul>
-          @for (item of electrodomesticos; track item) {
-            <li>{{ item }}</li>
-          }
-          <li>y otros, según la instalación</li>
-        </ul>
-        <div class="electro-acciones">
-          <button type="button" class="btn btn-primary" (click)="presupuesto.abrir(undefined, 'Cocinas')">
-            Montar mi cocina
-            <span class="arrow">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
-            </span>
-          </button>
-          <button type="button" class="link-claro" (click)="presupuesto.abrir(soloElectro)">
-            ¿Solo necesitas los electrodomésticos?
-          </button>
+      <div class="hero-overlay" aria-hidden="true"></div>
+
+      <div class="hero-headline-wrap">
+        <h1 class="hero-headline">MONTAJE DE MUEBLES<br />EN MADRID</h1>
+      </div>
+
+      <div class="hero-bottom">
+        <div class="hero-bottom-left">
+          <p class="hero-subcopy">
+            IKEA, LEROY MERLIN, OBRAMAT · PRECIO CERRADO ANTES DE IR · MÍNIMO 40 €
+          </p>
+          <div class="hero-cta-row">
+            <button type="button" class="btn-pill-white" (click)="presupuesto.abrir()">
+              Calcular precio cerrado
+            </button>
+            <a class="hero-wa-pill" appWhatsapp="hero">WhatsApp directo</a>
+          </div>
+        </div>
+
+        <div class="hero-social-proof">
+          <div class="avatar-stack" aria-hidden="true">
+            <span class="avatar-circle">ML</span>
+            <span class="avatar-circle">CR</span>
+            <span class="avatar-circle">JG</span>
+          </div>
+          <div class="rating-text">
+            <span class="rating-score">5,0 ★ en Google</span>
+            <span class="rating-label">Nivelación láser · Sin sorpresas</span>
+          </div>
+        </div>
+
+        <div class="hero-bottom-right">
+          <div class="hero-thumbs" role="group" aria-label="Cambiar fotografía del proyecto">
+            @for (slide of heroSlides.slice(1); track slide.src; let i = $index) {
+              <button
+                type="button"
+                class="hero-thumb"
+                [class.active]="heroIndex() === i + 1"
+                [attr.aria-label]="slide.ariaLabel"
+                [attr.aria-pressed]="heroIndex() === i + 1"
+                (click)="seleccionarHero(i + 1)"
+              >
+                <img [src]="slide.src" [alt]="slide.alt" />
+              </button>
+            }
+          </div>
+
+          <div class="hero-floating-card">
+            <div class="floating-price">Desde 40 €</div>
+            <div class="floating-caption">Servicio mínimo · Precio cerrado antes de ir</div>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
+
+    <!-- 2. DECLARACIÓN EDITORIAL ASIMÉTRICA -->
+    <section class="editorial-section" id="servicios" aria-label="Montaje profesional en Madrid">
+      <div class="editorial-left">
+        <div class="eyebrow-clean">Montaje profesional en Madrid</div>
+        <div class="editorial-metrics">
+          <div class="metric-item">
+            <span class="metric-value">5,0 ★</span>
+            <span class="metric-label">Valoración en Google</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-value">100%</span>
+            <span class="metric-label">Precio cerrado sin extras</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="editorial-right">
+        <h2 class="editorial-statement">
+          MONTAMOS TUS MUEBLES CON <span class="accent">NIVELACIÓN LÁSER</span>, ANCLAJE SEGURO Y PRECIO CERRADO ANTES DE IR A TU CASA.
+        </h2>
+        <div class="editorial-subrow">
+          <p class="editorial-desc">
+            Instalamos muebles de IKEA, Leroy Merlin, Obramat (Bricomart), Conforama y Maisons du Monde en toda la Comunidad de Madrid. Ajustamos puertas y herrajes al milímetro y cerramos el precio antes de desplazarnos.
+          </p>
+          <a routerLink="/servicios" class="btn-outline-pill">Ver todos los servicios →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 3 TARJETAS ASIMÉTRICAS DE ESPACIOS + FRANJA DE MARCAS -->
+    <section class="spaces-section" id="trabajos" aria-labelledby="servicios-madrid-heading">
+      <h2 class="section-heading-clean" id="servicios-madrid-heading">
+        Servicios de montaje de muebles en Madrid
+      </h2>
+      <div class="spaces-grid">
+        @for (espacio of espacios; track espacio.ruta) {
+          <a
+            [routerLink]="espacio.ruta"
+            class="space-card"
+            [class.is-center]="espacio.destacado"
+          >
+            <div class="space-media">
+              <img
+                [src]="espacio.foto"
+                [srcset]="srcset(espacio.foto)"
+                sizes="(max-width: 960px) 100vw, 34vw"
+                [alt]="espacio.alt"
+                loading="lazy"
+              />
+            </div>
+            <div>
+              <h3 class="space-title">{{ espacio.titulo }}</h3>
+              <p class="space-sub">{{ espacio.descripcion }}</p>
+            </div>
+          </a>
+        }
+      </div>
+
+      <div class="brands-strip" aria-label="Marcas compatibles de montaje">
+        <p class="brands-list">
+          IKEA · Leroy Merlin · Obramat · Conforama · Maisons du Monde · Bauhaus · Amazon
+        </p>
+        <p class="brands-note">
+          Marcas citadas únicamente a título de compatibilidad de montaje. No existe afiliación ni patrocinio con los fabricantes.
+        </p>
+      </div>
+    </section>
   </div>
-</section>
 
+  <!-- 4. BLOQUES REALES INTEGRADOS CON ESTÉTICA LIMPIA -->
+  <div class="am-blocks">
+    <app-opiniones />
+    <app-proceso-pasos />
 
-<!-- ================= ZONAS Y TIENDAS ================= -->
-<section class="section" id="zonas">
-  <div class="container zonas">
-    <div appReveal>
-      <span class="kicker">Dónde trabajamos</span>
-      <h2>En Madrid capital y <em>18 municipios</em> de la Comunidad</h2>
-      <p>
-        Alcorcón, Móstoles, Leganés, Getafe, Fuenlabrada, Pozuelo de Alarcón, Majadahonda, Las Rozas,
-        Alcobendas, San Sebastián de los Reyes, Torrejón de Ardoz, Alcalá de Henares, Coslada,
-        Rivas-Vaciamadrid, Arganda del Rey, Parla, Pinto y Valdemoro.
-      </p>
-      <a class="link-flecha" routerLink="/zonas">Ver todas las zonas</a>
-    </div>
-    <nav class="enlaces-grid" aria-label="Páginas por zona y tienda" appReveal="right">
-      @for (p of paginasZona; track p.path) {
-        <a class="enlace-card" [routerLink]="'/' + p.path">{{ p.etiqueta }}</a>
-      }
-      @for (p of paginasMarca; track p.path) {
-        <a class="enlace-card" [routerLink]="'/' + p.path">{{ p.etiqueta }}</a>
-      }
-      <a class="enlace-card" routerLink="/precios">Tabla de precios</a>
-    </nav>
+    <section class="am-catalogo-sec" id="catalogo" aria-label="Catálogo de servicios">
+      <div class="container">
+        <app-catalogo-servicios />
+      </div>
+    </section>
+
+    <app-faq-lista [faqs]="pagina.faqs" titulo="Preguntas frecuentes" />
   </div>
-</section>
 
-@defer (hydrate on viewport) {
-  <app-faq-lista titulo="Dudas antes de pedir presupuesto" [faqs]="pagina.faqs" />
-}
-
-@defer (hydrate on viewport) {
-  <app-cta-final />
-}
+  <!-- 5. BANNER PANORÁMICO REDONDEADO -->
+  <div class="am-shell am-shell-bottom">
+    <section class="panoramic-section" id="precios" aria-label="Calcular presupuesto">
+      <div class="panoramic-card">
+        <img
+          src="/images/cocina-grande.webp"
+          alt="Cocina montada con nivelación láser y ajuste de herrajes en Madrid"
+          loading="lazy"
+        />
+        <div class="panoramic-overlay" aria-hidden="true"></div>
+        <div class="panoramic-content">
+          <button
+            type="button"
+            class="panoramic-trigger"
+            aria-label="Calcular presupuesto"
+            (click)="presupuesto.abrir()"
+          >
+            <span class="circle-action-btn">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                <line x1="8" y1="6" x2="16" y2="6"></line>
+                <line x1="8" y1="10" x2="8" y2="10.01"></line>
+                <line x1="12" y1="10" x2="12" y2="10.01"></line>
+                <line x1="16" y1="10" x2="16" y2="10.01"></line>
+                <line x1="8" y1="14" x2="8" y2="14.01"></line>
+                <line x1="12" y1="14" x2="12" y2="14.01"></line>
+                <line x1="16" y1="14" x2="16" y2="14.01"></line>
+                <line x1="8" y1="18" x2="16" y2="18"></line>
+              </svg>
+            </span>
+            <span class="panoramic-badge">Calcular presupuesto</span>
+          </button>
+          <a class="panoramic-wa" appWhatsapp="banner-inicio">
+            O escríbenos por WhatsApp →
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

@@ -11,22 +11,22 @@
 }
 
 :root {
-  --ink: #101c21;
-  --ink-2: #1d2c32;
-  --ink-3: #33464e;
-  --forest: #12211c;
-  --forest-2: #1b2f28;
-  --green: #79b020;
-  --green-d: #456f0c;
-  --green-l: #a3d34d;
-  --lime: #eaf2d6;
-  --bg: #fbfbf8;
-  --bg-2: #f4f4ef;
-  --surface: #ffffff;
-  --muted: #566870;
-  --line: #e9e9e2;
+  --ink: #111111;
+  --ink-2: #222222;
+  --ink-3: #4a4843;
+  --forest: #090a0d;
+  --forest-2: #14161b;
+  --green: #b8862d;
+  --green-d: #8f651b;
+  --green-l: #e0b660;
+  --lime: #f6efe0;
+  --bg: #eae8e4;
+  --bg-2: #dfdcd5;
+  --surface: #f7f5f0;
+  --muted: #625f58;
+  --line: rgba(17, 17, 17, 0.1);
   --line-dark: rgba(255, 255, 255, 0.14);
-  --brass: #b8945a;
+  --brass: #d4a853;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --spring: cubic-bezier(0.34, 1.35, 0.5, 1);
   --sh: 0 24px 60px -36px rgba(16, 28, 33, 0.28);
@@ -300,18 +300,18 @@ section[tabindex='-1']:focus-visible {
   font-size: 1rem;
 }
 .btn-primary {
-  background: var(--green);
-  color: var(--ink);
+  background: #d4a853;
+  color: #090a0d;
 }
 .btn-primary:hover:not(:disabled) {
-  background: var(--green-l);
+  background: #e0b660;
 }
 .btn-ink {
-  background: var(--ink);
-  color: #fff;
+  background: #111111;
+  color: #ffffff;
 }
 .btn-ink:hover:not(:disabled) {
-  background: var(--forest-2);
+  background: #2b2b2b;
 }
 .btn-ghost {
   border-color: var(--line);
@@ -319,9 +319,9 @@ section[tabindex='-1']:focus-visible {
   color: var(--ink);
 }
 .btn-ghost:hover:not(:disabled) {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #fff;
+  background: #111111;
+  border-color: #111111;
+  color: #ffffff;
 }
 .btn-outline-light {
   border-color: rgba(255, 255, 255, 0.4);

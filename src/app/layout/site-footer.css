@@ -2,7 +2,8 @@
   margin-top: clamp(3rem, 6vw, 5rem);
   /* El margen inferior deja libres los enlaces legales del botón flotante y la barra móvil. */
   padding-block: clamp(3.5rem, 7vw, 6.5rem) calc(6.5rem + env(safe-area-inset-bottom));
-  background: var(--ink);
+  background: #070c0a;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
   color: rgba(255, 255, 255, 0.68);
   font-size: 0.94rem;
 }
@@ -16,15 +17,39 @@
   border-bottom: 1px solid var(--line-dark);
 }
 .pie-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
   color: #fff;
-  font-size: clamp(2.2rem, 5vw, 4.25rem);
-  font-weight: 600;
-  letter-spacing: -0.05em;
-  line-height: 1;
   text-decoration: none;
 }
-.pie-wordmark em {
-  color: var(--green-l);
+.pie-logo-mark {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  color: #fff;
+}
+.pie-logo-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  gap: 4px;
+}
+.pie-logo-name {
+  font-family: var(--display);
+  font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #fff;
+}
+.pie-logo-name em {
+  color: #c89d6c;
+}
+.pie-logo-sub {
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  color: rgba(255, 255, 255, 0.56);
 }
 .pie-contacto {
   display: grid;

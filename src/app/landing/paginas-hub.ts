@@ -165,7 +165,7 @@ export const PAGINAS_HUB: PaginaSeo[] = [
       `El servicio mínimo es de ${SERVICIO_MINIMO} € e incluye el desplazamiento en Madrid capital. Si vives en un municipio del área metropolitana, el desplazamiento cuesta entre 0 y 15 € según la distancia.`,
     ],
     puntos: [
-      `Mesita de noche desde ${eur(8)}`,
+      `Mesita de noche desde ${eur(8)} por pieza (servicio mínimo: ${eurMinimo()})`,
       `Armario desde ${eur(5)}`,
       `Cocina desde ${eur(1)}`,
       'Precio cerrado antes de ir',

@@ -356,6 +356,25 @@
                 }
               </div>
 
+              <label class="wiz-check">
+                <input
+                  type="checkbox"
+                  data-campo="privacidad"
+                  [checked]="privacidad()"
+                  (change)="privacidad.set($any($event.target).checked); alSalirDe('privacidad')"
+                  [attr.aria-invalid]="!!error('privacidad')"
+                  [attr.aria-describedby]="error('privacidad') ? 'err-privacidad' : null"
+                />
+                <span>
+                  He leído la
+                  <a href="/politica-privacidad" target="_blank" rel="noopener">política de privacidad</a>
+                  y acepto que me contactéis para darme el precio.
+                </span>
+              </label>
+              @if (error('privacidad'); as e) {
+                <p class="wiz-error" id="err-privacidad">{{ e }}</p>
+              }
+
               <div class="wiz-campo">
                 <label for="wiz-email">Correo <small>(opcional)</small></label>
                 <input
@@ -405,25 +424,6 @@
                   <li>{{ g }}</li>
                 }
               </ul>
-
-              <label class="wiz-check">
-                <input
-                  type="checkbox"
-                  data-campo="privacidad"
-                  [checked]="privacidad()"
-                  (change)="privacidad.set($any($event.target).checked); alSalirDe('privacidad')"
-                  [attr.aria-invalid]="!!error('privacidad')"
-                  [attr.aria-describedby]="error('privacidad') ? 'err-privacidad' : null"
-                />
-                <span>
-                  He leído la
-                  <a href="/politica-privacidad" target="_blank" rel="noopener">política de privacidad</a>
-                  y acepto que me contactéis para darme el precio.
-                </span>
-              </label>
-              @if (error('privacidad'); as e) {
-                <p class="wiz-error" id="err-privacidad">{{ e }}</p>
-              }
 
               @if (errorEnvio()) {
                 <div class="wiz-fallo" role="alert">
